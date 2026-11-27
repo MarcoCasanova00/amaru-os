@@ -157,7 +157,7 @@ function label(parent, x, y, s, size, font = SANS, ink = "var(--label)") {
 const KEYNAMES = ["F", "F♯", "G", "G♯", "A", "A♯", "B", "C", "C♯", "D", "D♯", "E"];
 const keyName = (k) => KEYNAMES[k % 12] + (3 + Math.floor((k + 5) / 12));
 
-let node = null, btnMask = 0, keyMask = 0, latched = 0, masterValue = 700, lastLeds = [0, 0, 0, 0, 0], layout = null;
+let node = null, btnMask = 0, keyMask = 0, latched = 0, masterValue = 700, lastLeds = [0, 0, 0, 0, 0, 0, 0, 0], layout = null;
 const angle = Object.fromEntries(KNOBS.map((n) => [n, 0]));
 angle.MASTER = -135 + 270 * masterValue / 1023;
 const knobs = [], buttons = [], keys = [];
@@ -423,7 +423,9 @@ function drawAnim(anim) {
   for (const b of buttons) b.g.querySelector(".face").style.fill = anim ? animFill("btn", anim[b.bit]) : "";
   keys.forEach((k, i) => { k.g.querySelector(".slit").style.fill = anim ? animFill("slit", anim[14 + i]) : ""; });
 }
-function drawLights([litB, litK, dimB, dimK, dimLo = 0, brB = 0, brK = 0, midK = 0], anim = null) {
+function drawLights(lits, anim = null) {
+  const litB = lits[0] | 0, litK = lits[1] | 0, dimB = lits[2] | 0, dimK = lits[3] | 0;
+  const dimLo = lits[4] | 0, brB = lits[5] | 0, brK = lits[6] | 0, midK = (lits[7] || 0) | 0;
   drawAnim(anim);
   document.documentElement.classList.toggle("dimlo", !!dimLo);   // (the breath's lower peak)
   for (const b of buttons) {
@@ -552,7 +554,7 @@ async function switchOn() {
     node = null;
     go.disabled = false;
     go.textContent = "Einschalten";
-    say("Could not start: " + (err && err.message || err) + ". A current Chrome, Edge, Firefox or Safari should work.");
+    say("Could not start: " + (err && (err.message || err)) + ". A current Chrome, Edge, Firefox or Safari should work.");
   }
 }
 document.getElementById("go").addEventListener("click", switchOn);

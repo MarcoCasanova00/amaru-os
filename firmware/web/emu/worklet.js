@@ -73,11 +73,14 @@ if (typeof registerProcessor === "function") {
         try {
           const { instance } = await WebAssembly.instantiate(m.wasm, {});
           const ex = instance.exports;
-          ex._initialize();
+          if (ex._initialize) ex._initialize();
           ex.web_nor_erase();
           restoreSectors(new Uint8Array(ex.memory.buffer, ex.web_nor(), ex.web_nor_size()), m.sectors);
           ex.web_master(m.master ?? 700);
-          ex.web_boot();
+          try { ex.web_boot(); } catch (bootErr) {
+            this.port.postMessage({ type: "error", message: "felucca boot: " + (bootErr && (bootErr.message || bootErr)) });
+            return;
+          }
           this.ex = ex;
           this.sentWrites = ex.web_flash_writes_count();
           this.port.postMessage({ type: "ready", rate: ex.web_sample_rate() });
